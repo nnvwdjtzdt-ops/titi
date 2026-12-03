@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Message For You ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2.5s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        glow: {
+                            '0%': { textShadow: '0 0 10px rgba(251, 113, 133, 0.4), 0 0 20px rgba(251, 113, 133, 0.2)' },
+                            '100%': { textShadow: '0 0 20px rgba(251, 113, 133, 0.8), 0 0 35px rgba(244, 63, 94, 0.6)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom animations & glassmorphism utilities */
+        body {
+            background: radial-gradient(circle at top right, #3b1d36 0%, #1e1326 45%, #110c18 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 40px rgba(244, 63, 94, 0.12);
+        }
+
+        /* Envelope Styling & Animations */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 280px;
+            height: 190px;
+            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(225, 29, 72, 0.35);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.04) translateY(-4px);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 105px solid #f43f5e;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid #be123c;
+            border-right: 140px solid #be123c;
+            border-bottom: 95px solid #9f1239;
+            border-top: 95px solid transparent;
+            border-radius: 0 0 12px 12px;
+            z-index: 2;
+        }
+
+        .letter-preview {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            height: 160px;
+            background: #fff1f2;
+            border-radius: 8px;
+            z-index: 1;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #be123c;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .envelope.open .letter-preview {
+            transform: translateY(-65px);
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 85px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle at 30% 30%, #ffe4e6, #fda4af);
+            border-radius: 50%;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Hug Pulse Wave */
+        @keyframes hugRipple {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(2.8);
+                opacity: 0;
+            }
+        }
+
+        .hug-wave {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 150px;
+            height: 150px;
+            margin-top: -75px;
+            margin-left: -75px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251,113,133,0.45) 0%, rgba(244,63,94,0) 70%);
+            pointer-events: none;
+            z-index: 50;
+            animation: hugRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Smooth transition for dodgy button */
+        #mad-btn {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease, font-size 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-rose-50 font-sans antialiased flex items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Background Ambient Canvas for Stars & Floating Hearts -->
+    <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Main Container -->
+    <main class="relative z-10 w-full max-w-md mx-auto flex flex-col items-center justify-center min-h-[85vh]">
+
+        <!-- STAGE 1: Interactive Sealed Envelope -->
+        <div id="envelope-stage" class="flex flex-col items-center text-center transition-all duration-700 ease-out">
+            <div class="envelope-wrapper cursor-pointer animate-float mb-8" id="envelope-trigger" role="button" tabindex="0" aria-label="Open apology letter">
+                <div class="envelope" id="envelope-graphic">
+                    <div class="envelope-flap"></div>
+                    <div class="letter-preview">
+                        <span class="text-lg italic">For You ❤️</span>
+                    </div>
+                    <div class="envelope-pocket"></div>
+                    <div class="wax-seal animate-pulse">
+                        <span class="text-rose-600 text-xl">❤️</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-rose-200/90 font-serif italic text-lg sm:text-xl tracking-wide animate-pulse-slow">
+                Tap to open a message for you...
+            </p>
+        </div>
+
+        <!-- STAGE 2: Heartfelt Apology Card -->
+        <div id="card-stage" class="hidden opacity-0 transform translate-y-8 transition-all duration-700 ease-out w-full">
+            <div class="glass-card rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden">
+                
+                <!-- Subtle Top Decorative Glow -->
+                <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Apology State Content -->
+                <div id="apology-content" class="transition-opacity duration-500">
+                    <!-- Floating Heart Icon -->
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-rose-500/15 border border-rose-400/30 mb-5 shadow-inner">
+                        <span class="text-2xl animate-bounce">❤️</span>
+                    </div>
+
+                    <!-- Core Message -->
+                    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-pink-100 to-rose-300 animate-glow leading-tight mb-5">
+                        I am sorry and I love you     
+                    </h1>
+
+                    <!-- Divider -->
+                    <div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-rose-400/50 to-transparent mx-auto mb-5"></div>
+
+                    <!-- Sincere Note -->
+                    <p class="text-rose-100/90 text-base sm:text-lg leading-relaxed font-light mb-8">
+                        I hate knowing I hurt you or let you down. You mean the world to me, and I promise to do better.
+                   </p>
+
+                    <!-- Interactive Forgive Me Section -->
+                    <div class="pt-5 border-t border-white/10">
+                        <p class="font-serif italic text-xl text-rose-200 mb-2">
+                            Forgive me? 
+                        </p>
+                        
+                        <!-- Dynamic Micro-message Toast -->
+                        <p id="micro-message" class="h-6 text-xs sm:text-sm text-rose-300 font-medium mb-4 transition-opacity duration-300 opacity-0">
+                            Are you sure? 
+                        </p>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 relative min-h-[110px] sm:min-h-[60px]">
+                            <button id="forgive-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-medium shadow-lg shadow-rose-600/30 hover:shadow-rose-500/50 transform hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer z-20">
+                                Yes, I forgive you, and I love you so much baby ❤️
+                            </button>
+
+                            <button id="mad-btn" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-rose-200/80 text-sm font-medium cursor-pointer z-10">
+                                Still mad
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forgiven Celebration State Content -->
+                <div id="forgiven-content" class="hidden opacity-0 transition-opacity duration-700 py-4">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-rose-500/20 border border-rose-400/40 mb-6 animate-pulse">
+                        <span class="text-4xl">❤️</span>
+                    </div>
+
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-rose-100 animate-glow mb-4">
+                        Thank you! I love you so much! ❤️
+                    </h2>
+
+                    <p class="text-rose-200/90 text-base sm:text-lg font-light leading-relaxed mb-8">
+                        You make me the happiest person alive. Whenever you're ready, I'm right here for you.
+                    </p>
+
+                    <button id="hug-btn" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 text-white font-medium text-base shadow-xl shadow-rose-600/40 hover:shadow-rose-500/60 transform hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer inline-flex items-center gap-2">
+                        <span>Send a virtual hug</span>
+                        <span class="text-xl">❤️</span>
+                    </button>
+
+                    <p id="hug-feedback" class="mt-4 text-sm text-rose-300/90 italic opacity-0 transition-opacity duration-300">
+                        *Sending the warmest, tightest hug ever* ❤️
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * Ambient Canvas & Celebration Particles
+         * Renders twinkling night-sky stars, floating translucent hearts,
+         * and joyful confetti bursts when forgiven.
+         */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let celebrationParticles = [];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Initialize gentle stars and ambient floating hearts
+        function initAmbientParticles() {
+            particles = [];
+            const count = Math.min(Math.floor((width * height) / 14000), 65);
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2.5 + 1,
+                    speedY: -(Math.random() * 0.35 + 0.1),
+                    speedX: (Math.random() - 0.5) * 0.2,
+                    opacity: Math.random() * 0.6 + 0.2,
+                    pulseSpeed: Math.random() * 0.02 + 0.005,
+                    pulsePhase: Math.random() * Math.PI * 2,
+                    isHeart: Math.random() > 0.72
+                });
+            }
+        }
+        initAmbientParticles();
+
+        function drawHeart(x, y, size, color, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.translate(x, y);
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.4, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.4, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function triggerCelebrationBurst() {
+            const colors = ['#fb7185', '#f43f5e', '#fda4af', '#ffe4e6', '#f472b6', '#fbbf24'];
+            for (let i = 0; i < 85; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 7 + 3;
+                celebrationParticles.push({
+                    x: width / 2,
+                    y: height / 2,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 3,
+                    size: Math.random() * 10 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    gravity: 0.14,
+                    drag: 0.97,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.15,
+                    isHeart: Math.random() > 0.3
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Render ambient background particles
+            particles.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.pulsePhase += p.pulseSpeed;
+
+                if (p.y < -20) {
+                    p.y = height + 20;
+                    p.x = Math.random() * width;
+                }
+                if (p.x < -20) p.x = width + 20;
+                if (p.x > width + 20) p.x = -20;
+
+                const currentAlpha = p.opacity * (0.65 + 0.35 * Math.sin(p.pulsePhase));
+
+                if (p.isHeart) {
+                    drawHeart(p.x, p.y, p.size * 4.5, '#fda4af', currentAlpha * 0.7);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = currentAlpha;
+                    ctx.fillStyle = '#ffe4e6';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            });
+
+            // Render celebration burst particles
+            for (let i = celebrationParticles.length - 1; i >= 0; i--) {
+                const cp = celebrationParticles[i];
+                cp.vx *= cp.drag;
+                cp.vy *= cp.drag;
+                cp.vy += cp.gravity;
+                cp.x += cp.vx;
+                cp.y += cp.vy;
+                cp.rotation += cp.rotSpeed;
+                cp.alpha -= 0.011;
+
+                if (cp.alpha <= 0) {
+                    celebrationParticles.splice(i, 1);
+                    continue;
+                }
+
+                if (cp.isHeart) {
+                    drawHeart(cp.x, cp.y, cp.size, cp.color, cp.alpha);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = cp.alpha;
+                    ctx.translate(cp.x, cp.y);
+                    ctx.rotate(cp.rotation);
+                    ctx.fillStyle = cp.color;
+                    ctx.fillRect(-cp.size / 2, -cp.size / 2, cp.size, cp.size * 0.6);
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        /**
+         * Interactive Stage & Button Logic
+         */
+        const envelopeTrigger = document.getElementById('envelope-trigger');
+        const envelopeGraphic = document.getElementById('envelope-graphic');
+        const envelopeStage = document.getElementById('envelope-stage');
+        const cardStage = document.getElementById('card-stage');
+
+        const forgiveBtn = document.getElementById('forgive-btn');
+        const madBtn = document.getElementById('mad-btn');
+        const microMessage = document.getElementById('micro-message');
+
+        const apologyContent = document.getElementById('apology-content');
+        const forgivenContent = document.getElementById('forgiven-content');
+        const hugBtn = document.getElementById('hug-btn');
+        const hugFeedback = document.getElementById('hug-feedback');
+
+        // 1. Open Envelope Animation
+        let envelopeOpened = false;
+        function openEnvelope() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+
+            envelopeGraphic.classList.add('open');
+
+            setTimeout(() => {
+                envelopeStage.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+                setTimeout(() => {
+                    envelopeStage.classList.add('hidden');
+                    cardStage.classList.remove('hidden');
+                    // Trigger reflow before transitioning opacity/transform
+                    void cardStage.offsetWidth;
+                    cardStage.classList.remove('opacity-0', 'translate-y-8');
+                }, 450);
+            }, 650);
+        }
+
+        envelopeTrigger.addEventListener('click', openEnvelope);
+        envelopeTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelope();
+            }
+        });
+
+        // 2. Playful "Still mad" Button Dodge & Persuasion Logic
+        const dodgePhrases = [
+            "Are you sure?",
+            "Think again...",
+            "Nice try",
+            "Too slow",
+            "I'll buy you food",
+            "What about extra forehead kisses?",
+            "Can't catch me",
+            "Just press Yes ❤️"
+        ];
+
+        let dodgeCount = 0;
+
+        function dodgeButton(e) {
+            if (e && e.type === 'touchstart') {
+                e.preventDefault();
+            }
+
+            // Show playful micro-message without non-heart emojis
+            const phrase = dodgePhrases[dodgeCount % dodgePhrases.length];
+            microMessage.textContent = phrase;
+            microMessage.classList.remove('opacity-0');
+
+            // Calculate bounded random offset so button stays visible and playful
+            const maxOffsetX = Math.min(window.innerWidth * 0.25, 110);
+            const maxOffsetY = 55;
+            const randomX = (Math.random() * 2 - 1) * maxOffsetX;
+            const randomY = (Math.random() * 2 - 1) * maxOffsetY;
+
+            // Gradually shrink "Still mad" and slightly emphasize "Forgive"
+            const shrinkScale = Math.max(0.75, 1 - dodgeCount * 0.03);
+            const growScale = Math.min(1.12, 1 + dodgeCount * 0.02);
+
+            madBtn.style.transform = `translate(${randomX}px, ${randomY}px) scale(${shrinkScale})`;
+            forgiveBtn.style.transform = `scale(${growScale})`;
+
+            dodgeCount++;
+        }
+
+        madBtn.addEventListener('mouseenter', dodgeButton);
+        madBtn.addEventListener('touchstart', dodgeButton, { passive: false });
+        madBtn.addEventListener('click', dodgeButton);
+
+        // 3. Forgiveness Celebration Transition
+        forgiveBtn.addEventListener('click', () => {
+            triggerCelebrationBurst();
+
+            apologyContent.classList.add('opacity-0');
+            setTimeout(() => {
+                apologyContent.classList.add('hidden');
+                forgivenContent.classList.remove('hidden');
+                void forgivenContent.offsetWidth;
+                forgivenContent.classList.remove('opacity-0');
+                triggerCelebrationBurst();
+            }, 400);
+        });
+
+        // 4. Virtual Hug Ripple Effect
+        hugBtn.addEventListener('click', () => {
+            hugFeedback.classList.remove('opacity-0');
+            triggerCelebrationBurst();
+
+            // Create expanding radial hug wave
+            const wave = document.createElement('div');
+            wave.className = 'hug-wave';
+            document.body.appendChild(wave);
+
+            setTimeout(() => {
+                wave.remove();
+            }, 1600);
+        });
+    </script>
+</body>
+</html>
